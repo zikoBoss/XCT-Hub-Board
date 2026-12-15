@@ -8,7 +8,7 @@ function init(root){
     if(!b)return;
     b.addEventListener('click',function(){
       var t=code.textContent;
-      function ok(){b.textContent='Copied!';b.classList.add('ok');setTimeout(function(){b.textContent='Copy';b.classList.remove('ok')},1600)}
+      function ok(){if(window.xctToast)window.xctToast('Code copied!');b.textContent='Copied!';b.classList.add('ok');setTimeout(function(){b.textContent='Copy';b.classList.remove('ok')},1600)}
       function fb(){var a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';
         document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}document.body.removeChild(a)}
       if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok,fb)}else{fb()}

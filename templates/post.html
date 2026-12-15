@@ -4,7 +4,12 @@
 <h1 dir="{{ p.dir or 'auto' }}">{{ p.title }}</h1>
 {% if cat %}<p><a class="catchip" href="/#cat-{{ cat.id }}">{{ cat.name }}</a></p>{% endif %}
 <div class="btns">{% for b in p.buttons|btns %}
-<a href="{{ b.url }}" target="_blank" rel="noopener nofollow"><sakuga-button{% if b.color and b.color != 'red' %} variant="secondary"{% endif %}>{{ b.label }}</sakuga-button></a>{% endfor %}</div>
+<a href="{{ b.url }}" target="_blank" rel="noopener nofollow"><sakuga-button{% if b.color and b.color != 'red' %} variant="secondary"{% endif %}>{{ b.label }}</sakuga-button></a>{% endfor %}<sakuga-button variant="secondary" id="copy-link" type="button">Copy link</sakuga-button></div>
+<script>document.getElementById('copy-link').addEventListener('click',function(){
+  function ok(){if(!window.xctToast||!window.xctToast('Link copied!')){var b=document.getElementById('copy-link');b.textContent='Copied!';setTimeout(function(){b.textContent='Copy link'},1600)}}
+  function fb(){var a=document.createElement('textarea');a.value=location.href;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}document.body.removeChild(a)}
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(location.href).then(ok,fb)}else{fb()}
+});</script>
 <div class="body md">{{ p.body|md("", p.dir or "auto") }}</div>
 {% for s in p.sections|secs %}<section class="sect">
 {{ s.media|media }}

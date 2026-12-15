@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% block c %}
+{% extends "base.html" %}{% block head %}<script src="{{ url_for('static', filename='sakuga-tabs.js') }}" defer></script><script src="{{ url_for('static', filename='sakuga-input.js') }}" defer></script>{% endblock %}{% block c %}
 {% macro cards(ps) %}<div class="grid">{% for p in ps %}
 <a class="card" href="/tool/{{ p.id }}">
 {% if p.image %}<img src="{{ p.image }}" alt="" loading="lazy">{% else %}<div class="ph"></div>{% endif %}
@@ -6,9 +6,43 @@
 {% endfor %}</div>{% endmacro %}
 <section class="hero"><h1>Open-source tools by <em>XCT</em> x Team</h1>
 <p dir="auto">{{ s.tagline }}</p>
-<form><input name="q" value="{{ q }}" placeholder="Search tools…"><sakuga-button type="submit">Search</sakuga-button></form></section>
+<form id="search-form"><input id="q-native" name="q" value="{{ q }}" placeholder="Search tools…" aria-label="Search tools"><span id="q-slot"></span><sakuga-button type="submit">Search</sakuga-button></form>
+<sakuga-progress id="search-progress" label="Searching" done-label="Found ✓" hidden></sakuga-progress></section>
+{% if grouped or other %}<div class="cat-tabs-wrap"><nav class="cat-chips" aria-label="Categories"><a href="#all" data-cat="all">All</a>{% for c, ps in grouped %}<a href="#cat-{{ c.id }}" data-cat="cat-{{ c.id }}">{{ c.name }}</a>{% endfor %}{% if other %}<a href="#cat-other" data-cat="cat-other">Other tools</a>{% endif %}</nav><span id="tabs-slot"></span></div>{% endif %}
 {% for c, ps in grouped %}
 <section class="cat" id="cat-{{ c.id }}"><h2>{{ c.name }}</h2>{{ cards(ps) }}</section>
 {% endfor %}
 {% if other %}<section class="cat" id="cat-other"><h2>Other tools</h2>{{ cards(other) }}</section>{% endif %}
 {% if not grouped and not other %}<p class="muted">No tools yet.</p>{% endif %}{% endblock %}
+
+<script>
+(function(){
+  // Progressive enhancement: native input/chips stay usable if Sakuga fails.
+  function filter(id){document.querySelectorAll('section.cat').forEach(function(sec){sec.hidden=!(id==='all'||sec.id===id)})}
+  document.querySelectorAll('.cat-chips a').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();filter(a.dataset.cat)})});
+  if(window.customElements){
+    customElements.whenDefined('sakuga-tabs').then(function(){
+      var chips=document.querySelector('.cat-chips'); if(!chips)return;
+      var tabs=document.createElement('sakuga-tabs'); tabs.setAttribute('label','Categories');
+      chips.querySelectorAll('a').forEach(function(a){var o=document.createElement('option');o.value=a.dataset.cat;o.textContent=a.textContent;tabs.appendChild(o)});
+      tabs.addEventListener('change',function(e){filter(e.detail.value)});
+      document.getElementById('tabs-slot').appendChild(tabs); chips.hidden=true;
+    }).catch(function(){});
+    customElements.whenDefined('sakuga-input').then(function(){
+      var native=document.getElementById('q-native'); if(!native)return;
+      var el=document.createElement('sakuga-input');
+      el.setAttribute('label','Search tools'); el.setAttribute('type','search');
+      el.setAttribute('placeholder','Search tools…'); el.setAttribute('name','q');
+      if(native.value)el.setAttribute('value',native.value);
+      el.style.setProperty('--sk-input-width','min(420px,62vw)');
+      document.getElementById('q-slot').appendChild(el);
+      native.disabled=true; native.hidden=true;
+    }).catch(function(){});
+  }
+  var form=document.getElementById('search-form');
+  if(form)form.addEventListener('submit',function(){
+    var bar=document.getElementById('search-progress');
+    if(bar&&bar.set){bar.hidden=false;bar.set(0.85)}
+  });
+})();
+</script>

@@ -141,3 +141,18 @@ html[data-view="desktop"] .grid{grid-template-columns:repeat(auto-fill,minmax(28
 html[data-view="desktop"] .brow{grid-template-columns:1fr 1.6fr 110px}
 html[data-view="desktop"] header{flex-wrap:nowrap}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* --- Sakuga components (XCT) + no-JS/failure fallbacks --- */
+sakuga-button:not(:defined),sakuga-tabs:not(:defined),sakuga-input:not(:defined),sakuga-toast:not(:defined),sakuga-progress:not(:defined){display:inline-block}
+sakuga-button:not(:defined){background:var(--r);color:#fff;border:1px solid var(--r);padding:10px 22px;font-weight:700;cursor:pointer}
+sakuga-button[variant="secondary"]:not(:defined){background:var(--card);color:var(--tx);border-color:var(--bd)}
+sakuga-toast:not(:defined),sakuga-progress:not(:defined){display:none}
+sakuga-input{--sk-input-width:min(420px,62vw)}
+.hero form{align-items:center}
+#q-slot{display:contents}
+.cat-tabs-wrap{margin:6px 0 4px;overflow-x:auto;padding-bottom:6px}
+.cat-chips{display:flex;gap:8px;flex-wrap:wrap}
+.cat-chips a{border:1px solid var(--bd);background:var(--card);padding:6px 14px;font-weight:700;font-size:.9rem}
+.cat-chips a:hover{border-color:var(--r)}
+#search-progress{margin-top:10px}
+section.cat[hidden]{display:none}

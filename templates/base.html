@@ -12,6 +12,10 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=3">
 <style>:root{--sk-ink:#f2f2f2;--sk-card:#111;--sk-pri:#E52B3A;--sk-pri-ink:#fff;--sk-on-pri:#fff;--sk-acc:#E52B3A;--sk-soft:#3a0d11;--sk-dim:#9a9a9a;--sk-track:#2a2a2a;--sk-fill:#E52B3A;--sk-r:4px;--sk-bw:2px;--sk-sh:4px 4px 0 #3a0d11}sakuga-button::part(button){font-weight:700}.btns a{text-decoration:none}</style>
 <script src="{{ url_for('static', filename='sakuga-button.js') }}" defer></script>
+<script src="{{ url_for('static', filename='sakuga-toast.js') }}" defer></script>
+<script src="{{ url_for('static', filename='sakuga-progress.js') }}" defer></script>
+<script>window.xctToast=function(m){var t=document.getElementById('xct-toast');if(t&&t.show){t.show(m);return true}return false};
+document.addEventListener('DOMContentLoaded',function(){var f=document.querySelector('.flash');if(f)window.xctToast(f.textContent.trim())});</script>
 <script>(function(){try{var v=localStorage.getItem('xct-view');if(v!=='phone'&&v!=='desktop'){v=window.innerWidth>=900?'desktop':'phone'}document.documentElement.setAttribute('data-view',v)}catch(e){document.documentElement.setAttribute('data-view','phone')}
 document.addEventListener('DOMContentLoaded',function(){var b=document.querySelectorAll('[data-view-btn]');function sync(){var v=document.documentElement.getAttribute('data-view');b.forEach(function(x){x.setAttribute('aria-pressed',x.getAttribute('data-view-btn')===v?'true':'false')})}b.forEach(function(x){x.addEventListener('click',function(){var v=x.getAttribute('data-view-btn');document.documentElement.setAttribute('data-view',v);try{localStorage.setItem('xct-view',v)}catch(e){}sync()})});sync()})})();</script>
 {% block head %}{% endblock %}</head><body>
@@ -20,4 +24,5 @@ document.addEventListener('DOMContentLoaded',function(){var b=document.querySele
 {% include "social.html" %}</nav></header>
 <main>{% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
 {% block c %}{% endblock %}</main>
+<sakuga-toast id="xct-toast" duration="2.6" style="position:fixed;left:16px;bottom:16px;z-index:50"></sakuga-toast>
 <footer>{% include "social.html" %}<p>© {{ site }} x Team — Open-source tools</p></footer></body></html>
