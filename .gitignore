@@ -1,0 +1,16 @@
+# Secrets & local config — never commit
+.env
+secret.key
+
+# Runtime data — never commit
+data.db
+data.db-journal
+data.db-wal
+data.db-shm
+uploads/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/

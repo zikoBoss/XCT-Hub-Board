@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block c %}
+<form method="post" class="panel"><h2>Site settings</h2>
+<label>Site name</label><input name="site_name" value="{{ s.site_name }}">
+<label>Tagline under the title</label><input name="tagline" value="{{ s.tagline }}">
+<label>Telegram link</label><input name="telegram" value="{{ s.telegram }}" placeholder="https://t.me/…" dir="ltr">
+<label>Instagram link</label><input name="instagram" value="{{ s.instagram }}" placeholder="https://instagram.com/…" dir="ltr">
+<label>YouTube link</label><input name="youtube" value="{{ s.youtube }}" placeholder="https://youtube.com/…" dir="ltr">
+<label>TikTok link</label><input name="tiktok" value="{{ s.tiktok }}" placeholder="https://tiktok.com/…" dir="ltr">
+<label>Discord link</label><input name="discord" value="{{ s.discord }}" placeholder="https://discord.gg/…" dir="ltr">
+<label>X link</label><input name="x" value="{{ s.x }}" placeholder="https://x.com/…" dir="ltr">
+<label>Facebook link</label><input name="facebook" value="{{ s.facebook }}" placeholder="https://facebook.com/…" dir="ltr">
+<p class="muted">Leave a link empty to hide its icon.</p>
+<button class="btn c-red">Save</button></form>{% endblock %}

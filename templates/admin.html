@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block c %}
+<div class="row"><h2>Posts</h2><span><a class="btn" href="/admin/categories">Categories</a> <a class="btn" href="/admin/settings">Settings</a> <a class="btn c-red" href="/admin/new">+ New tool</a></span></div>
+<p class="muted">Uploads use {{ used }} MB of disk. External links use none.</p>
+<div class="panel">{% for p in posts %}<div class="row item"><a href="/tool/{{ p.id }}" dir="auto">{{ p.title }}</a>
+<span><a class="btn" href="/admin/edit/{{ p.id }}">Edit</a>
+<form method="post" action="/admin/delete/{{ p.id }}" style="display:inline" onsubmit="return confirm('Delete?')"><button class="btn c-gray">Delete</button></form></span></div>
+{% else %}<p class="muted">Nothing here yet.</p>{% endfor %}</div>{% endblock %}

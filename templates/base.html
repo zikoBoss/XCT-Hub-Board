@@ -1,0 +1,23 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050505">
+<meta name="description" content="{{ s.tagline }}">
+<title>{% block title %}{{ site }}{% endblock %}</title>
+<link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="any">
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='logo.png') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=3">
+<style>:root{--sk-ink:#f2f2f2;--sk-card:#111;--sk-pri:#E52B3A;--sk-pri-ink:#fff;--sk-on-pri:#fff;--sk-acc:#E52B3A;--sk-soft:#3a0d11;--sk-dim:#9a9a9a;--sk-track:#2a2a2a;--sk-fill:#E52B3A;--sk-r:4px;--sk-bw:2px;--sk-sh:4px 4px 0 #3a0d11}sakuga-button::part(button){font-weight:700}.btns a{text-decoration:none}</style>
+<script src="{{ url_for('static', filename='sakuga-button.js') }}" defer></script>
+<script>(function(){try{var v=localStorage.getItem('xct-view');if(v!=='phone'&&v!=='desktop'){v=window.innerWidth>=900?'desktop':'phone'}document.documentElement.setAttribute('data-view',v)}catch(e){document.documentElement.setAttribute('data-view','phone')}
+document.addEventListener('DOMContentLoaded',function(){var b=document.querySelectorAll('[data-view-btn]');function sync(){var v=document.documentElement.getAttribute('data-view');b.forEach(function(x){x.setAttribute('aria-pressed',x.getAttribute('data-view-btn')===v?'true':'false')})}b.forEach(function(x){x.addEventListener('click',function(){var v=x.getAttribute('data-view-btn');document.documentElement.setAttribute('data-view',v);try{localStorage.setItem('xct-view',v)}catch(e){}sync()})});sync()})})();</script>
+{% block head %}{% endblock %}</head><body>
+<header><a class="logo" href="/"><img src="{{ url_for('static', filename='logo.png') }}" alt="XCT logo"><b>{{ site }}</b></a>
+<nav><span class="view-switcher" role="group" aria-label="View"><button type="button" data-view-btn="phone" aria-pressed="false">Phone</button><button type="button" data-view-btn="desktop" aria-pressed="false">Desktop</button></span>{% if session.admin %}<a href="/admin">Dashboard</a><a href="/admin/logout">Logout</a>{% endif %}
+{% include "social.html" %}</nav></header>
+<main>{% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+{% block c %}{% endblock %}</main>
+<footer>{% include "social.html" %}<p>© {{ site }} x Team — Open-source tools</p></footer></body></html>

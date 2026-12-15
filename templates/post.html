@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}{{ p.title }} — {{ site }}{% endblock %}{% block head %}{% include "docassets.html" %}{% endblock %}{% block c %}
+<article class="post">
+{% if p.image %}<img class="cover" src="{{ p.image }}" alt="">{% endif %}
+<h1 dir="{{ p.dir or 'auto' }}">{{ p.title }}</h1>
+{% if cat %}<p><a class="catchip" href="/#cat-{{ cat.id }}">{{ cat.name }}</a></p>{% endif %}
+<div class="btns">{% for b in p.buttons|btns %}
+<a href="{{ b.url }}" target="_blank" rel="noopener nofollow"><sakuga-button{% if b.color and b.color != 'red' %} variant="secondary"{% endif %}>{{ b.label }}</sakuga-button></a>{% endfor %}</div>
+<div class="body md">{{ p.body|md("", p.dir or "auto") }}</div>
+{% for s in p.sections|secs %}<section class="sect">
+{{ s.media|media }}
+{% if s.title %}<h2 dir="{{ p.dir or 'auto' }}">{{ s.title }}</h2>{% endif %}
+<div class="body md">{{ s.body|md("s%d-"|format(loop.index), p.dir or "auto") }}</div></section>{% endfor %}
+</article>{% endblock %}

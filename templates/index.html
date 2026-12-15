@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block c %}
+{% macro cards(ps) %}<div class="grid">{% for p in ps %}
+<a class="card" href="/tool/{{ p.id }}">
+{% if p.image %}<img src="{{ p.image }}" alt="" loading="lazy">{% else %}<div class="ph"></div>{% endif %}
+<div class="cb"><h3 dir="{{ p.dir or 'auto' }}">{{ p.title }}</h3><p dir="{{ p.dir or 'auto' }}">{{ p.summary }}</p></div></a>
+{% endfor %}</div>{% endmacro %}
+<section class="hero"><h1>Open-source tools by <em>XCT</em> x Team</h1>
+<p dir="auto">{{ s.tagline }}</p>
+<form><input name="q" value="{{ q }}" placeholder="Search tools…"><sakuga-button type="submit">Search</sakuga-button></form></section>
+{% for c, ps in grouped %}
+<section class="cat" id="cat-{{ c.id }}"><h2>{{ c.name }}</h2>{{ cards(ps) }}</section>
+{% endfor %}
+{% if other %}<section class="cat" id="cat-other"><h2>Other tools</h2>{{ cards(other) }}</section>{% endif %}
+{% if not grouped and not other %}<p class="muted">No tools yet.</p>{% endif %}{% endblock %}

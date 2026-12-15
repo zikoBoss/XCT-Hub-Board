@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block c %}
+<div class="row"><h2>Categories</h2><span><a class="btn" href="/admin">← Posts</a></span></div>
+<p class="muted">A category only shows on the home page once it has at least one tool. Deleting a category keeps its tools — they become uncategorized.</p>
+<form method="post" class="panel"><h3>Add category</h3>
+<label>Name</label><input name="name" dir="auto" required placeholder="e.g. Bots">
+<button class="btn c-red">Add category</button></form>
+<div class="panel">{% for c in cats %}<div class="row item"><span><b dir="auto">{{ c.name }}</b> <span class="muted">({{ c.n }} tool{{ 's' if c.n != 1 }})</span></span>
+<span><form method="post" action="/admin/categories/{{ c.id }}/edit" style="display:inline"><input name="name" value="{{ c.name }}" dir="auto" style="width:180px;display:inline-block;margin:0"> <button class="btn">Rename</button></form>
+<form method="post" action="/admin/categories/{{ c.id }}/delete" style="display:inline" onsubmit="return confirm('Delete this category? Its tools stay, uncategorized.')"><button class="btn c-gray">Delete</button></form></span></div>
+{% else %}<p class="muted">No categories yet.</p>{% endfor %}</div>{% endblock %}

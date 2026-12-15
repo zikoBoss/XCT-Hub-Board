@@ -1,0 +1,57 @@
+{% extends "base.html" %}{% block head %}{% include "docassets.html" %}{% endblock %}{% block c %}
+{% macro sec(s) %}
+<div class="sec">
+<div class="row"><b>Section</b><span>
+<button type="button" class="btn sm" onclick="mv(this,-1)">↑</button>
+<button type="button" class="btn sm" onclick="mv(this,1)">↓</button>
+<button type="button" class="btn sm c-gray" onclick="this.closest('.sec').remove()">✕</button></span></div>
+<label>Section title</label><input name="st" value="{{ s.title }}" dir="auto">
+<label>Media link (image, video file or YouTube)</label><input name="sm" value="{{ s.media }}" placeholder="https://…" dir="ltr">
+<label>…or upload an image / video (MP4 or WebM, max 25 MB)</label><input type="file" name="sf" accept="image/*,video/mp4,video/webm">
+<label>Section article (Markdown)</label><textarea name="sb" rows="5" dir="auto">{{ s.body }}</textarea>
+</div>
+{% endmacro %}
+<form method="post" enctype="multipart/form-data" class="panel">
+<h2>{{ 'Edit' if p else 'New tool' }}</h2>
+<label>Title</label><input name="title" value="{{ p.title if p }}" dir="auto" required>
+<label>Short description (shown on the card)</label><input name="summary" value="{{ p.summary if p }}" dir="auto">
+<label>Text direction of this post (the site layout never flips)</label>
+<select name="dir" id="dirsel">{% for k,n in [('auto','Auto — detect per paragraph'),('ltr','Left-to-right (English)'),('rtl','Right-to-left (Arabic)')] %}<option value="{{ k }}" {{ 'selected' if p and p.dir==k }}>{{ n }}</option>{% endfor %}</select>
+<label>Category — a category only shows on the home page once it has a tool (manage categories from the Dashboard)</label>
+<select name="category_id"><option value="">No category</option>{% for c in cats %}<option value="{{ c.id }}" {{ 'selected' if p and p.category_id==c.id }}>{{ c.name }}</option>{% endfor %}</select>
+<label>Cover image — shown on the home page. Fitted inside 1280×720 (16:9) without cropping</label>
+{% if p and p.image %}<img class="thumb" src="{{ p.image }}" alt=""><label><input type="checkbox" name="rm_cover" value="1" style="width:auto"> Remove current cover</label>{% endif %}
+<input type="file" name="image" accept="image/*">
+<label>Or an external cover URL (uses no disk space)</label><input name="image_url" placeholder="https://…" dir="ltr">
+<label>Documentation — Markdown, rendered like a GitHub README</label>
+<div class="row"><span><label class="btn sm" style="cursor:pointer">Upload .md file<input type="file" id="mdf" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden></label>
+<button type="button" class="btn sm" onclick="pv()">Preview</button> <span class="muted" id="mdn"></span></span></div>
+<textarea name="body" id="body" rows="14" dir="auto" style="font-family:ui-monospace,Consolas,monospace">{{ p.body if p }}</textarea>
+<p class="muted">Use full https:// links for images and videos (relative paths like images/a.png cannot load). A YouTube link alone on a line becomes a player.</p>
+<div id="pv" class="body md panel" hidden></div>
+<h3>Sections</h3>
+<div id="secs">{% for s in (p.sections|secs if p else []) %}{{ sec(s) }}{% endfor %}</div>
+<template id="tpl">{{ sec({}) }}</template>
+<button type="button" class="btn" onclick="addSec()">+ Section</button>
+<h3>Download buttons</h3>
+<label>Label + link + color</label>
+<div id="bt">{% for b in (p.buttons|btns if p else [{'label':'Download','url':'','color':'red'}]) %}
+<div class="brow"><input name="bl" value="{{ b.label }}" placeholder="Button label"><input name="bu" value="{{ b.url }}" placeholder="https://…" dir="ltr">
+<select name="bc">{% for k,n in colors %}<option value="{{ k }}" {{ 'selected' if b.color==k }}>{{ n }}</option>{% endfor %}</select></div>{% endfor %}</div>
+<button type="button" class="btn" onclick="addBtn()">+ Button</button>
+<button class="btn c-red">Save</button></form>
+<script>var O='{% for k,n in colors %}<option value="{{ k }}">{{ n }}</option>{% endfor %}';
+function addBtn(){var d=document.createElement('div');d.className='brow';
+d.innerHTML='<input name="bl" placeholder="Button label"><input name="bu" placeholder="https://…" dir="ltr"><select name="bc">'+O+'</select>';
+document.getElementById('bt').appendChild(d)}
+function addSec(){document.getElementById('secs').appendChild(document.getElementById('tpl').content.cloneNode(true))}
+function mv(b,d){var s=b.closest('.sec'),p=s.parentNode;
+if(d<0&&s.previousElementSibling)p.insertBefore(s,s.previousElementSibling);
+else if(d>0&&s.nextElementSibling)p.insertBefore(s.nextElementSibling,s)}document.getElementById('mdf').addEventListener('change',function(){var f=this.files[0];if(!f)return;
+var ta=document.getElementById('body');
+if(ta.value.trim()&&!confirm('Replace the current documentation text with this file?')){this.value='';return}
+var r=new FileReader();r.onload=function(){ta.value=String(r.result).replace(/^\uFEFF/,'');document.getElementById('mdn').textContent=f.name+' loaded'};r.readAsText(f,'UTF-8')});
+function pv(){var fd=new FormData();fd.append('text',document.getElementById('body').value);fd.append('dir',document.getElementById('dirsel').value);
+fetch('/admin/preview',{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.text()}).then(function(h){
+var e=document.getElementById('pv');e.innerHTML=h;e.hidden=false;if(window.initDoc)initDoc(e);e.scrollIntoView({behavior:'smooth'})})}
+</script>{% endblock %}

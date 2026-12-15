@@ -1,0 +1,78 @@
+XCT Hub v3 — Bun-style redesign (2026-12-07)
+===============================================
+What changed: templates + CSS only. app.py, render.py and
+requirements.txt are UNCHANGED (same code as v2.2), so all behavior
+is identical — tools, categories, search, settings, uploads,
+admin login protection and Telegram alerts all work as before.
+
+The look is now the Bun style, same as the team intro page:
+flat black, 0px corners everywhere, no gradients, no glass, no
+blur, no shadows. Red is rationed: the headline word, the primary
+button, and the active view tab. Archivo 800/900 for headlines.
+Home hero is one huge headline with one red-italic word.
+A Phone/Desktop switcher sits in the header so the visitor picks
+the layout (stored in the browser); the phone layout is a strict
+single column. The stylesheet is cache-busted (?v=3) so visitors
+cannot mix old cached CSS with the new pages.
+
+Deploy
+=======
+1. Back up your live data.db + uploads/ first (just in case).
+2. Replace the app files with the xcthub/ folder from this zip.
+   Do NOT overwrite your live .env or data.db — they are NOT in
+   this zip. Your posts, categories and settings stay untouched.
+3. Restart the app (stop python app.py, start it again).
+   The database upgrades itself on start (as in v2.2).
+4. Hard-refresh the home page once (the CSS is cache-busted, but
+   a hard refresh clears any old template cache in the browser).
+
+NOTE — this deploy also brings v2.2 live if it was never deployed:
+the admin-login brute-force ban (v2.1) and the Telegram login
+alerts (v2.2). See the SECURITY and TELEGRAM ALERTS sections
+below, copied from the v2.2 notes. If v2.2 is already live, the
+security behavior does not change — only the look does.
+
+SECURITY — admin login protection (v2.1)
+=========================================
+- 5 wrong passwords from one IP within 15 minutes -> that IP is
+  banned: first ban 30 minutes, then 1h, 2h, 4h... up to 24h.
+- 20 wrong passwords for one username from any IPs -> that username
+  is banned the same way (stops distributed guessing).
+- A correct login clears the counters. While banned, even the right
+  password is refused (HTTP 429 + "Too many failed login attempts").
+- The real client IP is read from CF-Connecting-IP (the site is
+  behind Cloudflare), falling back to X-Forwarded-For.
+- Failed attempts and bans are printed to the server log:
+  "[security] failed admin login from <ip>" and
+  "[security] admin login banned <key> until <time> UTC".
+- If YOU get locked out by mistake, unblock from the server:
+  sqlite3 data.db "DELETE FROM login_blocks;"
+  (or one row: ... WHERE key='ip:1.2.3.4';)
+- This does NOT replace rotating the admin password: if the password
+  was ever shared or seen by anyone else, change it in .env
+  (ADMIN_PASSWORD) and restart the app.
+
+TELEGRAM ALERTS — failed logins straight to your DM (v2.2)
+===========================================================
+What you get per event: failed login (IP, username tried, attempt
+number, time, browser), ban (who is banned + until when), attempts
+while banned, and successful logins (so you know if someone got in).
+The attempted password is NEVER sent. Alerts are throttled to 1 per
+IP per 5 minutes so a hammering attacker cannot spam your DM; ban
+alerts always go through. If Telegram is down, login still works.
+
+Setup (on your phone, ~2 minutes):
+1. Open @BotFather in Telegram -> /newbot -> pick a name and a
+   username -> it gives you a token. Never share the token with
+   anyone (not even in this chat).
+2. Open your new bot and press /start (a bot cannot DM you first).
+3. Open @userinfobot and send it any message -> it replies with
+   your numeric user id.
+4. On the server, add these two lines to .env (same file as
+   ADMIN_USER / ADMIN_PASSWORD), then restart the app:
+   TELEGRAM_BOT_TOKEN=<the token from BotFather>
+   TELEGRAM_ALERT_CHAT_ID=<your numeric user id>
+5. Test: type one wrong password on /admin/login -> you should get
+   the alert in your Telegram DM within seconds.
+Leave both lines out (or empty) and alerts stay off — the site
+works exactly the same without them.
